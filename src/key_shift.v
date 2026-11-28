@@ -30,9 +30,10 @@ module key_shift(
 	output [0:27] o_key_half
 );
 
-	assign o_key_half = (i_dir ?
-	    (i_key_half << (28 - i_shift)) | (i_key_half >> i_shift) :
-	    (i_key_half << i_shift) | (i_key_half >> (28 - i_shift))
+	assign o_key_half = (
+		i_shift == 2'd0 ? i_key_half :
+		i_dir ? ((i_shift == 2'd1) ? {i_key_half[27],   i_key_half[0:26]} : {i_key_half[26:27], i_key_half[0:25]})
+			  : ((i_shift == 2'd1) ? {i_key_half[1:27], i_key_half[0]}    : {i_key_half[2:27],  i_key_half[0:1]})
 	);
 
 endmodule
