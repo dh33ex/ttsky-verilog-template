@@ -31,12 +31,20 @@ module universal_sbox(
 	wire [0:5] index;
 	assign index = {i_data[0], i_data[5], i_data[1:4]};
 
-	reg [0:3] s_boxs [0:511];
+	reg [0:3] s_boxs [0:63];
+generate
+case (BOX_N)
+	0: initial $readmemh("sboxs1.hex", s_boxs);
+	1: initial $readmemh("sboxs2.hex", s_boxs);
+	2: initial $readmemh("sboxs3.hex", s_boxs);
+	3: initial $readmemh("sboxs4.hex", s_boxs);
+	4: initial $readmemh("sboxs5.hex", s_boxs);
+	5: initial $readmemh("sboxs6.hex", s_boxs);
+	6: initial $readmemh("sboxs7.hex", s_boxs);
+	7: initial $readmemh("sboxs8.hex", s_boxs);
+endcase
+endgenerate
 
-	initial begin
-		$readmemh("sboxs.hex", s_boxs);
-	end
-
-	assign o_sdata = s_boxs[BOX_N*64 + index];
+	assign o_sdata = s_boxs[index];
 
 endmodule
