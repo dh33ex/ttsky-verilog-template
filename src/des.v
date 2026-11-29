@@ -29,6 +29,7 @@ module des_block(
 	input  [0:63] i_key,
 	input         i_decrypt,
 
+	output        o_rdy,
 	output [0:63] o_data
 );
 
@@ -66,6 +67,8 @@ module des_block(
 			round_data <= round_data_out;
 		end
 	end
+
+	assign o_rdy = (st_cnt == 5'd17);
 
 	initial_permutation #(.INVERSE(1'b0)) ip_start(
 		.i_block(i_data),

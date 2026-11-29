@@ -51,7 +51,7 @@ module i2c(
 
 	/* actuall memory */
 	reg [7:0] memory[0:23];
-	reg des_enable, des_encrypt;
+	reg des_enable, des_encrypt, des_ready;
 	reg [7:0] reg_index;
 
 	/* start detection */
@@ -100,6 +100,7 @@ module i2c(
 		.i_data({memory[15], memory[14], memory[13], memory[12], memory[11], memory[10], memory[9], memory[8]}),
 		.i_key({memory[23], memory[22], memory[21], memory[20], memory[19], memory[18], memory[17], memory[16]}),
 		.i_decrypt(des_encrypt),
+		.o_rdy(des_ready),
 		.o_data(des_result)
 	);
 
@@ -122,7 +123,6 @@ module i2c(
 		if (ack_bit) begin
 			case (reg_index)
 				8'd0:    o_shift_reg <= des_result[56:63];
-				8'd0:    o_shift_reg <= des_result[56:63];
 				8'd1:    o_shift_reg <= des_result[48:55];
 				8'd2:    o_shift_reg <= des_result[40:47];
 				8'd3:    o_shift_reg <= des_result[32:39];
@@ -130,7 +130,7 @@ module i2c(
 				8'd5:    o_shift_reg <= des_result[16:23];
 				8'd6:    o_shift_reg <= des_result[8:15];
 				8'd7:    o_shift_reg <= des_result[0:7];
-				8'd24:   o_shift_reg <= {6'b0, des_enable, des_encrypt};
+				8'd24:   o_shift_reg <= {5'b0, des_ready, des_enable, des_encrypt};
 				default: o_shift_reg <= memory[reg_index[4:0]];
 			endcase
 		end else begin
